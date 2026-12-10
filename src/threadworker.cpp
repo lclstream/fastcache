@@ -231,7 +231,7 @@ void SenderLockFreeWorker::run() {
                 queue.read_available() == 0) {
                 break;
             }
-            std::this_thread::yield();
+            std::this_thread::sleep_for(std::chrono::microseconds(50));
         }
         if (shutdown_signal.load(std::memory_order_acquire) && msg == nullptr) break;
         int rc = send(socket, msg);
