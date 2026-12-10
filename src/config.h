@@ -41,6 +41,7 @@ struct Config
     int io_threads;                               // zmq background i/o threads in the context
     int hwm;                                      // zmq msg cap (high water mark)
     int timeout;                                  // receive timeout in ms, -1 blocks forever
+    int expected_producers = 1;                   // producers that must connect before a disconnect triggers shutdown
     bool verbose;                                 // verbose mode to show queue depth once a second
     bool metrics;                                 // send metrics counters to fastcache api
     uint32_t metrics_interval;                    // time between metrics publications

@@ -38,6 +38,10 @@ make
 
 Config keys: `inurl`, `outurl`, `num_workers`, `io_threads`, `hwm`.
 
+## Shutdown sequence
+
+Normal termination is triggered when all expected upstream producers have disconnected. The receiver thread monitors producer connection events: once it has seen at least `expected_producers` connections and the active producer count drops to zero, it signals shutdown. The sender thread completes delivery of any messages already in the queue before exiting, at which point it closes the outbound socket. Downstream consumers waiting on that socket see the close as their own termination signal. A `timeout` value greater than zero provides a fallback: if producers were seen but the message stream goes silent for longer than the configured interval, the same shutdown path is triggered.
+
 ## Config
 
 This section describes the meaning of each field in the provided configuration.
@@ -67,6 +71,8 @@ Outgoing ZMQ URL where the receivers can connect to.
 `io_threads`: (optional, default: `16`) Number of ZMQ bakcground i/o threads in the main context.
 
 `hwm`: (optional, default: `10`) High water mark, limits queued messages.
+
+`expected_producers`: (optional, default: `1`) Number of upstream producers that must connect before a disconnection can trigger shutdown. This prevents an early or stray disconnect from terminating the cache before the intended producers have joined.
 
 `timeout`: (optional, default: `-1`) Set in milliseconds. To block forever set to -1. Only counted once the receiver thread started working.
 
